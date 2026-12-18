@@ -1,0 +1,328 @@
+==================================================================
+  SILK IRIS  /  TD101
+  A beginner's guide to TouchDesigner
+  (日本語版は START_HERE_JP.txt)
+==================================================================
+
+You don't need any experience. Read sections 1 to 3 to see the
+flower move. The later sections explain how it works and how to
+change it.
+
+
+------------------------------------------------------------------
+1. WHAT YOU'LL MAKE
+------------------------------------------------------------------
+
+A glowing purple flower that slowly "breathes".
+
+All of it comes from ONE ellipse drawn by a Circle TOP. On every
+frame, TouchDesigner takes the previous picture, turns it by
+137.508 degrees, shrinks it a little, darkens it a little and adds
+a fresh ellipse on top. That repeating loop is called "feedback".
+The overlapping copies become the petals.
+
+What's in this folder:
+
+  Silk_Iris.toe       The TouchDesigner project. Open this one.
+  START_HERE.txt      This guide (English)
+  START_HERE_JP.txt   The same guide in Japanese
+  frames/             Empty folder. Recorded images go here.
+
+There's no music in the folder.
+
+
+------------------------------------------------------------------
+2. BEFORE YOU START
+------------------------------------------------------------------
+
+[ ] Install TouchDesigner from derivative.ca.
+    The Non-Commercial license is free. You need a free Derivative
+    account to activate it.
+
+[ ] Use build 2025.33550 or newer.
+    The project was saved in 2025.33550 on macOS. An older
+    version may not open it or may show errors.
+
+[ ] Windows is fine. Wherever this guide says Cmd, use Ctrl.
+
+[ ] Unzip the WHOLE folder before you open anything. Don't open
+    the .toe from inside the ZIP preview. It needs the frames
+    folder next to it.
+
+
+------------------------------------------------------------------
+3. SEE THE FLOWER IN 3 MINUTES
+------------------------------------------------------------------
+
+1. Double-click Silk_Iris.toe. TouchDesigner opens it.
+
+2. Find the box named "td101" in the network (the grid with the
+   boxes). Click it once to select it, then press I to go
+   inside. Pressing U takes you back up a level.
+   You're in the right place when the path bar at the top
+   shows /project1/td101.
+
+3. Move the mouse over the network and press H.
+   H ("home") zooms the view so every box fits.
+
+4. Make sure the timeline is playing. If nothing moves, click the
+   Play button (▶) in the timeline bar at the bottom of the window.
+
+5. Wait about 5 seconds. The trails need time to build up.
+   The flower starts as a single ellipse and fills in.
+
+6. Look at the box named "null_out" on the right. Its small
+   preview shows the finished flower. For a big view,
+   right-click null_out and choose "View...".
+
+You'll see numbered notes (01 to 11) next to the boxes.
+Section 5 explains each number.
+
+
+------------------------------------------------------------------
+4. MINI GLOSSARY
+------------------------------------------------------------------
+
+Operator (node)  One box in the network. Each one does one job.
+
+TOP              Operator that makes or edits an IMAGE (purple).
+                 Example: Circle TOP draws a circle.
+
+CHOP             Operator that makes NUMBERS that change over time
+                 (green). Example: LFO CHOP makes a wave.
+
+DAT              Operator that holds TEXT or a TABLE.
+                 Example: the table of colors for the ramp.
+
+COMP             A container that holds other operators.
+                 "td101" is a COMP.
+
+Wire             A line between two boxes. The image flows from
+                 the LEFT box to the RIGHT box.
+
+Viewer           The small picture inside a box. It shows that
+                 operator's result.
+
+Parameters       The settings of one operator. Select a box and
+                 press P to show or hide the parameter panel.
+
+Expression       A small formula in a parameter field instead of
+                 a fixed number. Fields with expressions are
+                 light blue. They update on every frame.
+
+Frame            One still picture. This project runs at
+                 30 frames per second.
+
+
+------------------------------------------------------------------
+5. HOW IT WORKS (the numbers match the notes in the network)
+------------------------------------------------------------------
+
+ 01  circle1 (Circle TOP)          SHAPE
+     Draws one thin white ellipse on a transparent background.
+     It sits a little to the right of center, so the copies can
+     circle around the middle.
+
+ 02  lfo1 (LFO CHOP)               MOTION
+     Makes a smooth sine wave that swings between -1 and 1. It
+     completes one cycle every 4 seconds (0.25 Hz). Expressions in
+     circle1 use it to change the ellipse's width, height and tilt.
+     This makes the petal "breathe".
+
+ 03  comp1 (Composite TOP)         ADD
+     Adds two pictures together: the new ellipse and the old
+     trail.
+
+ 04  feedback1 (Feedback TOP)      MEMORY
+     Gives back what comp1 looked like ONE FRAME AGO. This is
+     the "loop" in feedback.
+
+ 05  transform1 (Transform TOP)    GOLDEN ANGLE
+     Turns the old picture by 137.508 degrees and shrinks it to
+     0.988 of its size. 137.508 degrees is the "golden angle". It
+     is the same angle sunflowers use to space their seeds, so
+     the copies never land exactly on top of each other.
+
+ 06  level1 (Level TOP)            FADE
+     Makes the old picture slightly darker (Brightness 0.968),
+     then sends it back into comp1. Older petals fade a bit more
+     on every frame, so the flower never turns solid white.
+
+     The loop:  comp1 -> feedback1 -> transform1 -> level1 -> comp1
+
+ 07  ramp1 + ramp1_keys            PALETTE
+     ramp1 is a color strip from dark to bright. ramp1_keys is the
+     table that sets its 5 colors:
+     black -> deep indigo -> violet -> coral -> warm cream.
+
+ 08  lookup1 (Lookup TOP)          COLOR
+     Up to here the flower is only black and white. Lookup
+     swaps each brightness for a color from the strip.
+     Dark areas get the left colors and bright areas get the right
+     ones. Input 0 must be comp1 and input 1 must be ramp1.
+
+ 09  bloom1 (Bloom TOP)            GLOW
+     Spreads soft light around the brightest lines.
+
+ 10  null_out (Null TOP)           PREVIEW
+     Passes the finished image through unchanged. It's the
+     "final output" box. Look here to see the result.
+
+ 11  moviefileout1                 RECORD
+     Saves the picture as PNG images. It's OFF by default.
+     See section 8.
+
+
+------------------------------------------------------------------
+6. TRY ONE CHANGE
+------------------------------------------------------------------
+
+How to change a number: click a box, press P, click the value,
+type a new number and press Enter. Give the flower a few seconds
+to settle after each change.
+
+Made a mistake? Press Cmd+Z to undo.
+To keep your experiments, use File > Save As with a NEW name.
+
+A) THE ANGLE (the most important one)
+   transform1 > Rotate:  137.508  ->  120
+   The copies now line up in 3 directions. You get three arms
+   instead of a flower. Try 90 or 144 as well, then go back to
+   137.508. A tiny change to the angle changes the whole pattern.
+
+B) HOW LONG THE TRAIL LASTS
+   level1 > Brightness 1:  0.968  ->  try 0.90, then 0.99
+   Watch how many old petals stay visible. Values near 1 can
+   build up into bright white.
+
+C) THE SHRINK
+   transform1 > Scale X and Scale Y:  0.988  ->  try 0.95
+   Watch the spacing of the rings toward the center.
+   Use the same number in both fields.
+
+D) THE BREATHING SPEED
+   lfo1 > Frequency:  0.25  ->  0.5
+   The petals breathe twice as fast.
+
+E) THE COLORS
+   Click ramp1_keys to see its table. Each row is one color:
+   pos (0 = left, 1 = right), then r, g, b, a from 0 to 1.
+   To convert a color code, divide each pair by 255.
+   Example: #FF7E78 -> 255/255, 126/255, 120/255 = 1, 0.494, 0.471
+
+Leave the light-blue Radius X, Radius Y and Rotate fields in
+circle1 as they are. They hold the expressions from step 02. If you
+type a plain number over one, that motion stops. Use Cmd+Z to undo.
+
+
+------------------------------------------------------------------
+7. REBUILD IT FROM SCRATCH (optional)
+------------------------------------------------------------------
+
+To add an operator: press Tab over the network, type its name
+and press Enter. To wire two boxes: drag from the right edge of
+one box to the left edge of the next.
+
+Set the project to 30 fps.
+
+ 01  Circle TOP "circle1"
+     Resolution 1080 x 1080, Pixel Format RGBA 16-bit float.
+     Set the unit menus for Center, Radius, Border Width and
+     Softness to Fraction.
+     Center X 0.293, Center Y 0
+     Fill Alpha 0.085, Border color white with alpha 1
+     Background alpha 0
+     Border Width 0.0035, Softness 0.003
+
+ 02  LFO CHOP "lfo1": Wave Type Sine, Frequency 0.25
+     Switch these circle1 fields to Expression mode (light blue)
+     and paste the formulas:
+       Radius X   0.155 + 0.016 * op('lfo1')['chan1']
+       Radius Y   0.057 - 0.014 * op('lfo1')['chan1']
+       Rotate     24 + 17 * op('lfo1')['chan1']
+
+ 03  Composite TOP "comp1": Operation Add.
+     Wire circle1 into comp1 input 0.
+
+ 04  Feedback TOP "feedback1": also wire circle1 into it.
+     Set Target TOP to comp1.
+
+ 05  Transform TOP "transform1" (input: feedback1)
+     Rotate 137.508, Scale X 0.988, Scale Y 0.988, Extend Zero
+
+ 06  Level TOP "level1" (input: transform1)
+     Brightness 1 = 0.968
+     Wire level1 into comp1's SECOND input (input 1).
+
+ 07  Ramp TOP "ramp1": Type Horizontal, Resolution 256 x 1
+     Five evenly spaced colors (pos 0, 0.25, 0.5, 0.75, 1):
+     #000000  #280A68  #863AC2  #FF7E78  #FFE7BA
+
+ 08  Lookup TOP "lookup1": input 0 = comp1, input 1 = ramp1
+
+ 09  Bloom TOP "bloom1" (input: lookup1)
+     Threshold 0.42, Intensity 1.1
+
+ 10  Null TOP "null_out" (input: bloom1)
+
+Press play and wait 5 seconds. Compare with Silk_Iris.toe if
+something looks different.
+
+
+------------------------------------------------------------------
+8. RECORDING
+------------------------------------------------------------------
+
+The project saves a PNG sequence (one image per frame). The free
+Non-Commercial license doesn't include H.264 video export.
+
+1. Move any old images out of the frames folder first.
+   New takes can overwrite files with the same names.
+
+2. Turn Realtime OFF (the Realtime button at the top of the
+   window). Every frame is then rendered, even on a slow
+   computer. Playback may look slower. That's normal.
+
+3. Select moviefileout1, press P and turn Record ON.
+4. Let it run. 30 images = 1 second. For one smooth loop,
+   record 4 seconds (120 images). Lfo1 repeats every 4 seconds.
+5. Turn Record OFF, then turn Realtime back ON.
+
+The file numbers follow the project clock, so they may start at
+a number like 00451 instead of 00000. That's fine.
+
+To make a video, import the images as an image sequence at
+30 fps into a video editor such as DaVinci Resolve, Premiere Pro
+or After Effects.
+
+
+------------------------------------------------------------------
+9. TROUBLESHOOTING
+------------------------------------------------------------------
+
+The preview is black or empty
+  -> Click ▶ in the timeline and wait 5 seconds.
+  -> Check that the path bar shows /project1/td101.
+
+Only one ellipse, no flower
+  -> The loop needs time. Wait a few seconds.
+  -> Check that level1 is wired into comp1's second input.
+
+Everything turns solid white
+  -> level1 Brightness 1 is too close to 1 (or above it).
+     Set it back to 0.968.
+
+A box shows a red error mark
+  -> Hover over it or open its parameters to read the message.
+     The most common cause is an older TouchDesigner version.
+     Update to 2025.33550 or newer.
+
+The file won't open
+  -> Update TouchDesigner. Unzip the whole folder first.
+
+The Japanese guide shows strange characters
+  -> Open it with a text editor or browser set to UTF-8.
+
+==================================================================
+Made with TouchDesigner. Enjoy. Share what you make!
+==================================================================
